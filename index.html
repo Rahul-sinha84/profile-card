@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Rahul Sinha, FullStack Engineer. Next.js, TypeScript and Node.js. View my profile or save my contact details.">
+  <title>Rahul Sinha · FullStack Engineer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 138 138'%3E%3Crect width='138' height='138' rx='30' fill='%2314161D'/%3E%3Cpath transform='translate(13 29)' fill='white' d='M17 7H79L85 10V16L74 30L58 36L71 48H102L105 54L89 72H22L27 66H83L95 54H65L43 32L68 26L77 14H12ZM31 18H45L14 54H1ZM82 30H112L104 36H76Z'/%3E%3C/svg%3E">
+  <script>
+    // Resolve before paint, including when opened directly from disk.
+    const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+    let preference;
+    try { preference = localStorage.getItem('rs-theme'); } catch {}
+    const theme = () => preference || (systemTheme.matches ? 'dark' : 'light');
+    document.documentElement.dataset.theme = theme();
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    :root, .silver {
+      color-scheme: light;
+      --paper: #cdd5e1;
+      --ink: #181a20;
+      --metal: #cdd0d7;
+      --inset: #a5a6ab;
+      --edge: #797b82;
+      --shadow: rgb(2 4 16 / 32%);
+      --available: #008455;
+      --wall: #fff;
+      --floor: #fff;
+      --cast: #29334955;
+      --grain: .105;
+      --solid: #12141a;
+      --label: white;
+      --solid-hover: #2d3039;
+      --focus: #1746bb;
+      --front: var(--silver-front);
+      --back: var(--silver-back);
+    }
+
+    :root[data-theme="dark"], .graphite {
+      color-scheme: dark;
+      --paper: #0c0e15;
+      --ink: #f7f8fb;
+      --metal: #35373f;
+      --inset: #777b85;
+      --edge: #08090f;
+      --shadow: rgb(2 4 16 / 68%);
+      --available: #65e4aa;
+      --wall: #42454e;
+      --floor: #a4a6b0;
+      --cast: #04050ade;
+      --grain: .12;
+      --solid: #f8f9fc;
+      --label: #101218;
+      --solid-hover: #e0e6ef;
+      --focus: #a8ccff;
+      --front: var(--graphite-front);
+      --back: var(--graphite-back);
+    }
+
+    :root {
+      --foil: url("assets/foil-wide.webp");
+      --silver-front: url("assets/wide-front-silver.webp");
+      --silver-back: url("assets/wide-back-silver.webp");
+      --graphite-front: url("assets/wide-front-graphite.webp");
+      --graphite-back: url("assets/wide-back-graphite.webp");
+      background: var(--paper);
+      scrollbar-color: var(--inset) var(--paper);
+    }
+
+    body {
+      margin: 0;
+      font: 1rem/1.25 "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      color: var(--ink);
+      position: relative;
+    }
+    ::selection { background: var(--ink); color: var(--paper); }
+    h1, h2, p, figure { margin: 0; }
+    svg { display: block; flex: none; }
+    button, a {
+      appearance: none;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      font: inherit;
+      text-decoration: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+    .icon {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      overflow: visible;
+    }
+
+    /* The Classic glyph stays above the circular wipe. */
+    .theme {
+      position: absolute;
+      z-index: 2;
+      top: calc(24px + env(safe-area-inset-top));
+      right: calc(24px + env(safe-area-inset-right));
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      transition: background-color 150ms, transform 90ms;
+    }
+    .theme svg { overflow: visible; }
+    body:has(.reveal) .theme { color: #f7f8fb; }
+    .disc, .rays, .cutout {
+      transform-origin: center;
+      transition: transform 400ms ease, opacity 400ms ease;
+    }
+    .rays { transition-delay: 60ms; }
+    [data-theme="dark"] .rays { opacity: 0; transform: scale(0); transition-delay: 0ms; }
+    [data-theme="dark"] .disc { transform: scale(1.7); }
+    [data-theme="dark"] .cutout { transform: translate(-12px, 2px); transition-delay: 60ms; }
+
+    main {
+      position: relative;
+      isolation: isolate;
+      --radius: 28px;
+      --depth: 12px;
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: max(56px, env(safe-area-inset-top)) max(32px, env(safe-area-inset-right))
+               max(56px, env(safe-area-inset-bottom)) max(32px, env(safe-area-inset-left));
+      color: var(--ink);
+      background: radial-gradient(ellipse 48% 76% at 45% 46%, var(--wall), transparent), var(--paper);
+      overflow: clip;
+      padding-bottom: max(84px, env(safe-area-inset-bottom));
+    }
+    /* The floor and cast shadow follow the controls even on short screens. */
+    main::before, .profile::before, .profile::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+    }
+    main::before {
+      inset: 0;
+      background: var(--texture) repeat;
+      opacity: var(--grain);
+    }
+    main {
+      --texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.68' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath opacity='.52' fill='white' filter='url(%23n)' d='M0 0h200v200H0z'/%3E%3C/svg%3E");
+    }
+    .profile::before {
+      width: 100vw;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 340px;
+      bottom: -152px;
+      background:
+        var(--texture) center / 410px 130px,
+        radial-gradient(ellipse min(49vw, 780px) 127px at var(--glow-x, 50%) 50%, var(--floor), transparent);
+      background-blend-mode: soft-light;
+      mask-image: radial-gradient(ellipse 57% 50%, black 24%, transparent);
+    }
+    .profile::after {
+      inset: auto -14% 34px;
+      height: 88px;
+      background: radial-gradient(ellipse closest-side, var(--cast) 22%, transparent 86%);
+      transform: scaleY(.78);
+    }
+    .reveal {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      mask-image: radial-gradient(circle at var(--origin), black calc(var(--radius-now) - 6px), transparent calc(var(--radius-now) + 6px));
+    }
+    .profile {
+      width: min(100%, 640px);
+      min-width: 0;
+      position: relative;
+      container-type: inline-size;
+    }
+    .stage { perspective: 1250px; touch-action: pan-y pinch-zoom; }
+    .face { cursor: grab; }
+    .dragging .face { cursor: grabbing; user-select: none; }
+    .tilt, .card { transform-style: preserve-3d; }
+    .tilt {
+      transform: translateY(var(--lift, 0px)) rotateX(var(--pitch, 0deg)) rotateY(var(--yaw, 0deg)) scale(var(--scale, 1));
+      transition: transform 450ms cubic-bezier(.19, 1, .22, 1);
+    }
+    .tracking { --lift: -8px; --scale: 1.075; transition-duration: 115ms; transition-timing-function: ease-out; }
+    .silver .tilt, .graphite .tilt { transition: none; }
+    .card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 55.625cqw;
+    }
+    .turned .card { transform: rotateY(180deg); }
+    .face {
+      grid-area: 1 / 1;
+      position: relative;
+      display: grid;
+      border-radius: var(--radius);
+      background: var(--metal) center / 100% 100% no-repeat;
+      box-shadow:
+        inset 0 0 0 1px #fdfdff, inset 0 0 0 2px var(--inset),
+        0 2px 0 var(--edge), var(--shade-x, 0px) var(--shade-y, var(--depth)) var(--shade-blur, 20px) var(--shadow);
+      transition: box-shadow 300ms ease-out;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow-wrap: anywhere;
+    }
+    .face[inert] { visibility: hidden; }
+    .dragging[data-face="front"] .front, .dragging[data-face="back"] .back { visibility: visible; }
+    .dragging[data-face="front"] .back, .dragging[data-face="back"] .front { visibility: hidden; }
+    .silver .face, .graphite .face { transition: none; }
+    .front {
+      background-image: var(--front);
+      transform: rotateY(0deg);
+      padding: 5cqw 0 4.375cqw 5cqw;
+      grid-template-rows: 1fr auto;
+      row-gap: 20px;
+    }
+    .front::before, .front::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 240ms;
+    }
+    .front::before {
+      background: radial-gradient(ellipse 38% 52% at var(--light, 75% 50%), #c6d7ff55, #dbebff27 40%, transparent);
+    }
+    .front::after {
+      background: var(--foil) center / 100% 100% no-repeat;
+      mask-image: radial-gradient(ellipse 47% 62% at var(--light, 75% 50%), black, #0009 32%, transparent 74%);
+    }
+    .tracking .front::before, .tracking .front::after { opacity: 1; }
+    .mark { width: 13.125cqw; height: auto; fill: currentColor; }
+    .front .mark { margin-left: 2px; }
+    h1, h2 { font-weight: 500; letter-spacing: -.04em; }
+    h1 { font-size: min(7.5cqw, 3rem); line-height: 1.08333; }
+    .availability {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 15px 3px;
+      font-size: .875rem;
+      letter-spacing: -.01em;
+    }
+    .availability::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--available);
+      box-shadow: 0 0 0 4px color-mix(in srgb, var(--available) 12%, transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .availability::before { animation: breathe 3.2s ease-in-out infinite; }
+    }
+    @keyframes breathe { 50% { transform: scale(.82); opacity: .8; } }
+    .role {
+      margin: 4px 0 0 1px;
+      position: relative;
+      bottom: 1px;
+      font-size: min(3.4375cqw, 1.375rem);
+      letter-spacing: -.015em;
+      line-height: 1.2727;
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0 2ch;
+      margin: 3cqw 0 0 2px;
+      font: min(2.5cqw, 1rem)/1.375 Menlo, Consolas, monospace;
+    }
+
+    .back {
+      background-image: var(--back);
+      transform: rotateY(180deg);
+      padding: 5cqw 8.75cqw 6.5625cqw 5.3125cqw;
+      grid-template-columns: minmax(0,1fr) 29.0625cqw;
+      grid-template-areas: "mark qr" "name qr" "email qr" "links qr";
+      grid-template-rows: 1fr auto auto auto;
+      column-gap: 16px;
+      align-items: center;
+    }
+    .back .mark { grid-area: mark; align-self: start; }
+    h2 { grid-area: name; font-size: 6.5625cqw; line-height: 1.143; margin: 0 0 3px -2px; }
+    .qr { grid-area: qr; text-align: center; font-size: .875rem; line-height: 20px; }
+    .qr img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 0 #0003;
+      margin-bottom: 8px;
+      image-rendering: pixelated;
+    }
+    .copy, .links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      border-radius: 5px;
+    }
+    .copy {
+      grid-area: email;
+      justify-self: start;
+      font-size: 3.125cqw;
+      margin: 4px 0;
+      text-align: left;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .copy-icons { display: grid; flex: none; }
+    .email { -webkit-user-select: text; user-select: text; }
+    .copy-icons svg { grid-area: 1 / 1; transition: opacity 160ms; }
+    .check, .copied .sheets { opacity: 0; }
+    .copied .check { opacity: 1; }
+    .links {
+      grid-area: links;
+      display: flex;
+      gap: 26px;
+      font-size: 17px;
+      font-weight: 500;
+    }
+    .links .icon { width: 14px; height: 14px; }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      margin-top: 18px;
+    }
+    .pill {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 100px;
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: -.014em;
+      text-align: center;
+      transition: background-color 120ms, transform 90ms;
+    }
+    .links a { gap: 7px; }
+    .contact-actions { display: flex; gap: 10px; }
+    .share {
+      width: 48px;
+      border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+      background: color-mix(in srgb, var(--paper) 48%, transparent);
+    }
+    dialog {
+      width: min(90vw, 400px);
+      border: 1px solid var(--inset);
+      border-radius: 20px;
+      padding: 24px;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    dialog::backdrop { background: #07091388; }
+    dialog textarea {
+      display: block;
+      width: 100%;
+      margin-block: 16px;
+      padding: 10px;
+      border: 1px solid var(--inset);
+      border-radius: 8px;
+      font: inherit;
+    }
+    .save, .done { width: 188px; background: var(--solid); color: var(--label); }
+    .flip { min-width: 180px; min-height: 44px; font-size: .9375rem; }
+    .flip .icon { width: 17px; height: 17px; }
+    .flip .icon { transition: transform 520ms cubic-bezier(.65,.05,.28,1); }
+    .turned .flip .icon { transform: rotate(180deg); }
+    .message {
+      position: absolute;
+      top: calc(100% + 14px);
+      inset-inline: 0;
+      margin: auto;
+      width: fit-content;
+      padding: 7px 14px;
+      border-radius: 12px;
+      text-align: center;
+      font-size: .875rem;
+      background: var(--solid);
+      color: var(--label);
+      opacity: 0;
+      transition: opacity 160ms;
+    }
+    .message.visible { opacity: 1; }
+    @media (hover:hover) {
+      .theme:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+      .share:hover { background: var(--paper); }
+      .save:hover { background: var(--solid-hover); }
+      .flip:hover, .flip:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+      .copy:hover, .links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    }
+    .theme:active, .pill:active { transform: scale(.98); }
+    .links a:focus-visible { text-decoration: underline; }
+
+    @media (max-width: 839px) {
+      main { padding-block: 84px; }
+    }
+    @media (min-width: 584px) and (max-height: 620px) {
+      main { padding-block: 42px; }
+    }
+    @media (max-width: 583px) {
+      :root {
+        --foil: url("assets/foil-portrait.webp");
+        --silver-front: url("assets/portrait-front-silver.webp");
+        --silver-back: url("assets/portrait-back-silver.webp");
+        --graphite-front: url("assets/portrait-front-graphite.webp");
+        --graphite-back: url("assets/portrait-back-graphite.webp");
+      }
+      main {
+        --radius: 16px;
+        --depth: 7px;
+        padding: calc(76px + env(safe-area-inset-top)) 20px calc(98px + env(safe-area-inset-bottom));
+      }
+      .theme { top: calc(16px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); }
+      .profile { width: min(320px, 100%); }
+      .card { min-height: 150cqw; }
+      .front { padding: 24px 20px 23px 21px; }
+      .front .mark { width: 54px; margin-left: 1px; }
+      h1 { font-size: min(11.5625cqw, 2.3125rem); line-height: 1.135; }
+      .availability { font-size: .8125rem; margin-bottom: 14px; }
+      .links { gap: 3cqw; font-size: min(4.7cqw, 15px); }
+      .links a { gap: 4px; }
+      .links .icon { width: 12px; }
+      .role { font-size: 1.1875rem; line-height: 24px; }
+      .skills { margin: 21px 0 0 1px; font-size: .8125rem; column-gap: 1ch; }
+      .back {
+        padding: 26px 7.5cqw 30px;
+        grid-template-areas: "mark name" "qr qr" "email email" "links links";
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-rows: auto 1fr auto auto;
+        justify-items: center;
+      }
+      .back .mark { width: 16cqw; }
+      h2 { font-size: 9.375cqw; line-height: 36px; justify-self: start; margin: 0; }
+      .qr { width: 100%; padding: 14px 0 26px; border-bottom: 1px solid #81848b; }
+      .qr img { width: min(55cqw, 176px); margin-inline: auto; }
+      .copy { font-size: 1.0625rem; margin: 12px 0; justify-self: center; }
+      .save { width: 168px; }
+    }
+    @media (min-width: 360px) and (max-width: 389px) {
+      .pill { padding-inline: 6px; gap: 6px; }
+    }
+    @media (max-width: 359px) {
+      main { padding-inline: 16px; }
+      .copy { font-size: 1rem; gap: 6px; }
+      .front { padding-inline: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; }
+      .tilt, .theme:active, .pill:active { transform: none; }
+      .tracking .front::before, .tracking .front::after { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="rs" viewBox="0 0 112 72">
+      <path d="M17 7H79L85 10V16L74 30L58 36L71 48H102L105 54L89 72H22L27 66H83L95 54H65L43 32L68 26L77 14H12ZM31 18H45L14 54H1ZM82 30H112L104 36H76Z"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 14 14">
+      <path d="M1.5 12.5 12.5 1.5m-9 0h9v9"/>
+    </symbol>
+  </svg>
+
+  <!-- Classic sun-to-crescent motion, inspired by toggles.dev/toggles/classic -->
+  <button type="button" class="theme" aria-label="Switch theme">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+      <mask id="crescent" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="white"/>
+        <circle class="cutout" cx="29" cy="5" r="7.1" fill="black"/>
+      </mask>
+      <g mask="url(#crescent)">
+        <circle class="disc" cx="12" cy="12" r="5.5" fill="currentColor"/>
+      </g>
+      <path class="rays" d="M12 1.4v2.4m0 16.4v2.4M1.4 12h2.4m16.4 0h2.4M3.7 3.7l2.5 2.5m11.6 11.6 2.5 2.5M3.7 20.3l2.5-2.5M17.8 6.2l2.5-2.5"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  </button>
+
+  <main>
+    <div class="profile">
+      <div class="stage">
+        <div class="tilt">
+          <div class="card">
+            <section class="face front" aria-label="Profile">
+              <svg class="mark" viewBox="0 0 112 72" aria-hidden="true"><use href="#rs"/></svg>
+              <div>
+                <p class="availability">Open to work</p>
+                <h1>Rahul Sinha</h1>
+                <p class="role">FullStack Engineer</p>
+                <p class="skills" aria-label="Technical skills">
+                  <span>Next.js</span><span aria-hidden="true">/</span>
+                  <span>TypeScript</span><span aria-hidden="true">/</span>
+                  <span>Node.js</span>
+                </p>
+              </div>
+            </section>
+
+            <section class="face back" aria-label="Contact details" inert>
+              <svg class="mark" viewBox="0 0 112 72" aria-hidden="true"><use href="#rs"/></svg>
+              <h2>Rahul Sinha</h2>
+              <figure class="qr">
+                <img src="assets/contact.png" width="552" height="552" alt="QR code for Rahul Sinha’s contact card">
+                <figcaption>Scan to save</figcaption>
+              </figure>
+              <button class="copy" type="button" aria-label="Copy email address" title="Copy email">
+                <span class="copy-icons" aria-hidden="true">
+                  <svg class="icon sheets" viewBox="0 0 20 20">
+                    <path d="M5 14H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v1"/>
+                    <rect x="6" y="6" width="13" height="13" rx="3"/>
+                  </svg>
+                  <svg class="icon check" viewBox="0 0 20 20"><path d="m2 10 5 5L18 4"/></svg>
+                </span>
+                <span class="email">xyzrahulsinha@gmail.com</span>
+              </button>
+              <nav class="links" aria-label="Professional links">
+                <a href="https://github.com/Rahul-sinha84" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>GitHub
+                </a>
+                <a href="https://www.linkedin.com/in/xyzrahulsinha/" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>LinkedIn
+                </a>
+                <a class="resume" href="https://drive.google.com/file/d/1N6t7C8JMf5TqM7xHaF4P8Uj1PrKsqVXF/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="View résumé in Google Drive (opens in a new tab)">
+                  <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>Résumé
+                </a>
+              </nav>
+            </section>
+          </div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="pill flip" type="button">
+          <svg class="icon" viewBox="-10 -10 20 20" aria-hidden="true">
+            <path d="M-8.5-2C-6-10 4-10 8.4-3M8.4-7.8V-3H3.6M8.5 2C6 10-4 10-8.4 3M-8.4 7.8V3H-3.6"/>
+          </svg>
+          <span>Click card to flip</span>
+        </button>
+        <div class="contact-actions">
+          <a class="pill save" href="assets/Rahul-Sinha.vcf" download="Rahul-Sinha.vcf">
+            <svg class="icon" viewBox="-10 -10 20 20" aria-hidden="true">
+              <circle cx="-2.5" cy="-4.5" r="4"/>
+              <path d="M-10 8.3C-10-.1 4.8-.1 4.8 8.3M8-3V3M5 0h6"/>
+            </svg>
+            Save contact
+          </a>
+          <button type="button" class="pill share" aria-label="Share card" title="Share card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V2m-5 5 5-5 5 5M7 10H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="message" role="status" aria-atomic="true"></p>
+    </div>
+  </main>
+  <dialog aria-label="Share card">
+    <form method="dialog">
+      <label>Copy and share
+        <textarea readonly rows="6"></textarea>
+      </label>
+      <button class="pill done" type="submit">Done</button>
+    </form>
+  </dialog>
+  <script>
+    const root = document.documentElement;
+    const themeButton = document.querySelector('.theme');
+    const surface = document.querySelector('main');
+    const profile = surface.querySelector('.profile');
+    const stage = surface.querySelector('.stage');
+    const tilt = surface.querySelector('.tilt');
+    const card = surface.querySelector('.card');
+    const front = surface.querySelector('.front');
+    const back = surface.querySelector('.back');
+    const flip = surface.querySelector('.flip');
+    const copy = surface.querySelector('.copy');
+    const email = surface.querySelector('.email');
+    const message = surface.querySelector('.message');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = matchMedia('(hover: hover) and (pointer: fine)');
+    const compact = matchMedia('(max-width: 583px)');
+    let reveal;
+    let turning;
+    let statusTimer;
+    let frame;
+    let gesture;
+    let ignoreClickUntil = 0;
+    const socialLinks = Array.from(back.querySelectorAll('a:not(.resume)'), link => link.href);
+
+    // Safari can navigate to a local .vcf as plain text. Provide a typed download
+    // using the same contact data as the static file and printed QR.
+    if (location.protocol === 'file:') {
+      const vcard = [
+        'BEGIN:VCARD', 'VERSION:3.0', 'N:Sinha;Rahul;;;',
+        'FN:' + front.querySelector('h1').textContent,
+        'TITLE:' + front.querySelector('.role').textContent,
+        'EMAIL;TYPE=INTERNET:' + email.textContent,
+        ...socialLinks.map(url => 'URL:' + url),
+        'END:VCARD', ''
+      ].join('\r\n');
+      surface.querySelector('.save').href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcard);
+    }
+
+    // Warm the other finish for this layout so the first reveal has no blank frame.
+    function preloadFinish() {
+      const other = theme() === 'light' ? 'graphite' : 'silver';
+      const styles = getComputedStyle(root);
+      for (const side of ['front', 'back']) {
+        const value = styles.getPropertyValue('--' + other + '-' + side);
+        const url = value.match(/url\(["']?([^"')]+)/)?.[1];
+        if (!url || url.startsWith('data:')) continue;
+        const image = new Image();
+        image.src = url;
+        image.decode().catch(() => {});
+      }
+    }
+
+    function applyTheme() {
+      root.dataset.theme = theme();
+      const next = theme() === 'light' ? 'dark' : 'light';
+      themeButton.setAttribute('aria-label', 'Switch to ' + next + ' mode');
+    }
+
+    function finishReveal() {
+      if (!reveal) return;
+      reveal.motion.cancel();
+      reveal.layer.remove();
+      surface.classList.remove('silver');
+      tilt.style.removeProperty('transform');
+      reveal = null;
+      resetTilt();
+    }
+
+    const canMask = CSS.supports('mask-image', 'radial-gradient(black, transparent)') &&
+                    typeof CSS.registerProperty === 'function';
+    if (canMask) {
+      CSS.registerProperty({name: '--radius-now', syntax: '<length>', inherits: false, initialValue: '0px'});
+    }
+
+    function switchTheme() {
+      const dark = theme() === 'light';
+      preference = dark ? 'dark' : 'light';
+      try { localStorage.setItem('rs-theme', preference); } catch {}
+      applyTheme();
+
+      if (reduced.matches || !surface.animate) return finishReveal();
+      if (reveal) {
+        reveal.motion.reverse();
+        return;
+      }
+      // The only live controls stay on the original surface. The temporary
+      // graphite layer shares its layout and has no IDs or focusable content.
+      cancelAnimationFrame(frame);
+      tilt.style.transform = getComputedStyle(tilt).transform;
+      const layer = surface.cloneNode(true);
+      layer.inert = true;
+      layer.setAttribute('aria-hidden', 'true');
+      layer.classList.add('graphite', 'reveal');
+      surface.classList.add('silver');
+      const rect = themeButton.getBoundingClientRect();
+      const bounds = surface.getBoundingClientRect();
+      const x = rect.left + rect.width / 2 - bounds.left;
+      const y = rect.top + rect.height / 2 - bounds.top;
+      const radius = Math.hypot(Math.max(x, bounds.width - x), Math.max(y, bounds.height - y));
+      layer.style.setProperty('--origin', x + 'px ' + y + 'px');
+      surface.after(layer);
+      // A switch can also be triggered halfway through a flip.
+      turning?.forEach((animation, index) => {
+        const target = layer.querySelector(['.card', '.front', '.back'][index]);
+        const mirror = target.animate(animation.effect.getKeyframes(), animation.effect.getTiming());
+        mirror.playbackRate = animation.playbackRate;
+        if (animation.startTime !== null) mirror.startTime = animation.startTime;
+      });
+
+      const frames = canMask ? { '--radius-now': ['-6px', radius + 6 + 'px'] } : { opacity: [0, 1] };
+      const motion = layer.animate(frames, {
+        duration: canMask ? 480 : 120,
+        easing: 'cubic-bezier(.25,.65,.3,1)',
+        direction: dark ? 'normal' : 'reverse',
+        fill: 'both'
+      });
+      reveal = {layer, motion};
+      motion.onfinish = finishReveal;
+    }
+
+    function resetTilt() {
+      cancelAnimationFrame(frame);
+      tilt.classList.remove('tracking');
+      tilt.style.removeProperty('--pitch');
+      tilt.style.removeProperty('--yaw');
+      tilt.style.removeProperty('--shade-x');
+      tilt.style.removeProperty('--shade-y');
+      tilt.style.removeProperty('--shade-blur');
+      surface.style.removeProperty('--glow-x');
+    }
+
+    stage.addEventListener('pointermove', event => {
+      if (!pointer.matches || event.pointerType === 'touch' || reduced.matches || reveal || front.inert || gesture?.active || turning) return;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = stage.getBoundingClientRect();
+        const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+        const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height));
+        tilt.classList.add('tracking');
+        tilt.style.setProperty('--pitch', (0.5 - y) * 22 + 'deg');
+        tilt.style.setProperty('--yaw', (x - 0.5) * 22 + 'deg');
+        tilt.style.setProperty('--light', x * 100 + '% ' + y * 100 + '%');
+        tilt.style.setProperty('--shade-x', (0.5 - x) * 28 + 'px');
+        tilt.style.setProperty('--shade-y', 24 - y * 10 + 'px');
+        tilt.style.setProperty('--shade-blur', '30px');
+        surface.style.setProperty('--glow-x', 47 + x * 6 + '%');
+      });
+    });
+    stage.addEventListener('pointerleave', () => { if (!reveal) resetTilt(); });
+    stage.addEventListener('pointercancel', resetTilt);
+
+    function clearMessage() {
+      clearTimeout(statusTimer);
+      message.classList.remove('visible');
+      copy.classList.remove('copied');
+    }
+
+    function currentAngle() {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+      return Math.atan2(matrix.m31, matrix.m11) * 180 / Math.PI;
+    }
+
+    function animateFlip(turned, from, destination) {
+      if (reduced.matches || !card.animate) return;
+      if (turning) {
+        from ??= currentAngle();
+        turning.forEach(animation => animation.cancel());
+      }
+      from ??= turned ? 0 : 180;
+      const to = destination ?? (turned ? (from < 0 ? -180 : 180) : 0);
+      // Sample a damped spring and set the visible face explicitly for WebKit.
+      const rotation = [];
+      const frontVisibility = [];
+      const backVisibility = [];
+      for (let step = 0; step <= 64; step++) {
+        const t = step / 64;
+        const spring = Math.exp(-7 * t) * (Math.cos(10 * t) + .7 * Math.sin(10 * t));
+        const angle = step === 64 ? to : to + (from - to) * spring;
+        const facingFront = Math.cos(angle * Math.PI / 180) >= 0;
+        rotation.push({transform: 'rotateY(' + angle + 'deg)'});
+        frontVisibility.push({visibility: facingFront ? 'visible' : 'hidden', easing: 'steps(1, end)'});
+        backVisibility.push({visibility: facingFront ? 'hidden' : 'visible', easing: 'steps(1, end)'});
+      }
+      const timing = {duration: 570};
+      turning = [
+        card.animate(rotation, timing),
+        front.animate(frontVisibility, timing),
+        back.animate(backVisibility, timing)
+      ];
+      turning[0].onfinish = () => { turning = null; };
+    }
+
+    function updateFlipLabel() {
+      flip.querySelector('span').textContent = profile.classList.contains('turned')
+        ? 'Back to profile'
+        : pointer.matches ? 'Click card to flip' : 'Tap card to flip';
+    }
+
+    function turnCard(from, destination) {
+      finishReveal();
+      resetTilt();
+      clearMessage();
+      const turned = profile.classList.toggle('turned');
+      updateFlipLabel();
+      if (!turned && back.contains(document.activeElement)) flip.focus({preventScroll: true});
+      front.inert = turned;
+      back.inert = !turned;
+      animateFlip(turned, from, destination);
+    }
+
+    copy.setAttribute('aria-label', 'Copy email address ' + email.textContent);
+    copy.addEventListener('click', async () => {
+      finishReveal();
+      clearMessage();
+      try {
+        await navigator.clipboard.writeText(email.textContent);
+        if (back.inert) return;
+        message.textContent = 'Email copied';
+        copy.classList.add('copied');
+        statusTimer = setTimeout(clearMessage, 2000);
+      } catch {
+        if (back.inert) return;
+        const range = document.createRange();
+        range.selectNodeContents(email);
+        const selection = getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        message.textContent = 'Select and copy this email';
+      }
+      message.classList.add('visible');
+    });
+
+    const shareDialog = document.querySelector('dialog');
+    surface.querySelector('.share').addEventListener('click', async () => {
+      finishReveal();
+      clearMessage();
+      // A file path or loopback address won't work on a recipient's device.
+      const hosted = /^https?:$/.test(location.protocol) &&
+        !/^(localhost|127[.].*|0[.]0[.]0[.]0|\[::1\])$/.test(location.hostname);
+      const data = hosted
+        ? {title: document.title, url: location.origin + location.pathname}
+        : {title: document.title, text: [document.title, email.textContent, ...socialLinks].join('\n')};
+      if (navigator.share) {
+        try {
+          await navigator.share(data);
+          return;
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+        }
+      }
+      const value = data.url || data.text;
+      try {
+        await navigator.clipboard.writeText(value);
+        message.textContent = hosted ? 'Card link copied' : 'Contact details copied';
+        message.classList.add('visible');
+        statusTimer = setTimeout(clearMessage, 2400);
+      } catch {
+        const field = shareDialog.querySelector('textarea');
+        field.value = value;
+        shareDialog.showModal();
+        field.focus();
+        field.select();
+      }
+    });
+
+    themeButton.addEventListener('click', switchTheme);
+    flip.addEventListener('click', () => turnCard());
+    const canFlipFrom = target => !target.closest('button, a, .qr');
+    stage.addEventListener('click', event => {
+      if (canFlipFrom(event.target) && performance.now() >= ignoreClickUntil && getSelection().isCollapsed) turnCard();
+    });
+    stage.addEventListener('pointerdown', event => {
+      if (event.button === 0 && event.isPrimary && canFlipFrom(event.target)) {
+        gesture = {id: event.pointerId, x: event.clientX, y: event.clientY, angle: back.inert ? 0 : 180,
+                   dx: 0, lastX: event.clientX, time: event.timeStamp, velocity: 0};
+      }
+    });
+    stage.addEventListener('pointermove', event => {
+      if (gesture?.id !== event.pointerId) return;
+      const dx = event.clientX - gesture.x;
+      const dy = Math.abs(event.clientY - gesture.y);
+      if (!gesture.active) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < dy * 1.3) return;
+        gesture.active = true;
+        stage.setPointerCapture(event.pointerId);
+        finishReveal();
+        resetTilt();
+        const base = back.inert ? 0 : 180;
+        const angle = currentAngle();
+        gesture.startAngle = base + ((((angle - base) % 360) + 540) % 360 - 180);
+        turning?.forEach(animation => animation.cancel());
+        turning = null;
+      }
+      gesture.velocity = (event.clientX - gesture.lastX) / Math.max(1, event.timeStamp - gesture.time);
+      gesture.lastX = event.clientX;
+      gesture.time = event.timeStamp;
+      gesture.dx = dx;
+      const progress = Math.max(-1, Math.min(1, dx / (stage.clientWidth * .75)));
+      gesture.angle = gesture.startAngle + progress * 180;
+      if (reduced.matches) return;
+      card.dataset.face = Math.cos(gesture.angle * Math.PI / 180) >= 0 ? 'front' : 'back';
+      card.classList.add('dragging');
+      card.style.transform = 'rotateY(' + gesture.angle + 'deg)';
+    });
+    function releaseDrag(event) {
+      if (gesture?.id !== event.pointerId) return;
+      const {active, dx, angle, velocity, time} = gesture;
+      gesture = null;
+      if (!active) return;
+      ignoreClickUntil = performance.now() + 350;
+      card.classList.remove('dragging');
+      card.style.removeProperty('transform');
+      const base = back.inert ? 0 : 180;
+      const flick = event.timeStamp - time < 100 && Math.sign(velocity) === Math.sign(dx) && Math.abs(velocity) > .42;
+      const commit = event.type === 'pointerup' && (Math.abs(dx) >= stage.clientWidth * .27 || flick);
+      if (commit) turnCard(angle, base + Math.sign(dx) * 180);
+      else animateFlip(!back.inert, angle, base);
+    }
+    stage.addEventListener('pointerup', releaseDrag);
+    stage.addEventListener('pointercancel', releaseDrag);
+    stage.addEventListener('lostpointercapture', event => {
+      if (event.target === stage) releaseDrag(event);
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !shareDialog.open && !back.inert) {
+        flip.focus({preventScroll: true});
+        turnCard();
+      }
+    });
+    systemTheme.addEventListener('change', () => { if (!preference) applyTheme(); });
+    reduced.addEventListener('change', () => {
+      finishReveal();
+      resetTilt();
+      turning?.forEach(animation => animation.cancel());
+      turning = null;
+    });
+    window.addEventListener('resize', finishReveal);
+    compact.addEventListener('change', preloadFinish);
+    pointer.addEventListener('change', updateFlipLabel);
+    updateFlipLabel();
+    applyTheme();
+    preloadFinish();
+  </script>
+</body>
+</html>
